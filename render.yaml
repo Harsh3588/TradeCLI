@@ -1,0 +1,14 @@
+# Render Blueprint specification for TradeCLI deployment
+services:
+  - type: web
+    name: tradecli-dashboard
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn web.server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: API_KEY
+        sync: false # Requires manual entry on Render dashboard for security
+      - key: API_SECRET
+        sync: false # Requires manual entry on Render dashboard for security
+      - key: BINANCE_BASE_URL
+        value: https://testnet.binancefuture.com
