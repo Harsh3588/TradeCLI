@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binance Futures Testnet Desk</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-bolt logo-icon"></i>
+                <div class="logo-text">
+                    <h1>TRADECLI</h1>
+                    <span>FUTURES BOT</span>
+                </div>
+            </div>
+            
+            <div class="status-panel">
+                <div class="status-card" id="config-status-card">
+                    <span class="pulse-dot"></span>
+                    <span id="target-network">Binance Futures Testnet</span>
+                    <span class="api-key-badge" id="api-key-badge">Loading Credentials...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD GRID -->
+        <main class="dashboard-grid">
+            
+            <!-- ORDER PLACEMENT PANEL -->
+            <section class="grid-card order-panel-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-money-bill-transfer"></i> Place Order</h2>
+                    <span class="badge">USDT-M</span>
+                </div>
+                
+                <form id="order-form" class="order-form">
+                    <!-- Trading Pair -->
+                    <div class="form-group">
+                        <label for="symbol-select">Trading Pair</label>
+                        <div class="select-wrapper">
+                            <select id="symbol-select" required>
+                                <option value="" disabled selected>Select Symbol...</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <!-- Order Side (BUY / SELL Toggle) -->
+                    <div class="form-group">
+                        <label>Side</label>
+                        <div class="side-toggle-group">
+                            <button type="button" class="side-btn buy-btn active" data-side="BUY">
+                                <i class="fa-solid fa-arrow-trend-up"></i> BUY / LONG
+                            </button>
+                            <button type="button" class="side-btn sell-btn" data-side="SELL">
+                                <i class="fa-solid fa-arrow-trend-down"></i> SELL / SHORT
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Order Type (MARKET / LIMIT Toggle) -->
+                    <div class="form-group">
+                        <label>Order Type</label>
+                        <div class="type-toggle-group">
+                            <button type="button" class="type-btn active" data-type="MARKET">MARKET</button>
+                            <button type="button" class="type-btn" data-type="LIMIT">LIMIT</button>
+                        </div>
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="form-group">
+                        <label for="qty-input">Quantity</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-cubes input-icon"></i>
+                            <input type="number" id="qty-input" placeholder="0.001" step="any" min="0.000001" required>
+                        </div>
+                    </div>
+
+                    <!-- Limit Price (only for LIMIT) -->
+                    <div class="form-group id-price-group disabled" id="price-group">
+                        <label for="price-input">Limit Price</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-tags input-icon"></i>
+                            <input type="number" id="price-input" placeholder="Price in USDT" step="any" min="0.000001">
+                        </div>
+                    </div>
+
+                    <!-- Execute Button -->
+                    <button type="submit" id="submit-btn" class="submit-btn buy-theme">
+                        <span id="btn-text">Execute BUY Order</span>
+                        <span class="spinner" id="btn-spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- ORDER HISTORY AND SYSTEM LOGS -->
+            <div class="right-column">
+                
+                <!-- ORDER HISTORY CARD -->
+                <section class="grid-card history-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-history"></i> Order History</h2>
+                        <span class="badge" id="history-count">0 orders placed</span>
+                    </div>
+                    <div class="table-container">
+                        <table id="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Symbol</th>
+                                    <th>Side</th>
+                                    <th>Type</th>
+                                    <th>Qty</th>
+                                    <th>Avg Price</th>
+                                    <th>Status</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-body">
+                                <tr id="no-orders-row">
+                                    <td colspan="8" class="text-center empty-state">
+                                        <i class="fa-solid fa-folder-open empty-icon"></i>
+                                        <p>No orders placed during this session.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- CONSOLE LOG CARD -->
+                <section class="grid-card console-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-terminal"></i> Live System Logs</h2>
+                        <div class="console-actions">
+                            <label class="auto-refresh-switch">
+                                <input type="checkbox" id="auto-refresh-logs" checked>
+                                <span class="slider-switch"></span>
+                                <span class="switch-label">Auto-Sync</span>
+                            </label>
+                            <button id="refresh-logs-btn" class="icon-action-btn" title="Sync Logs">
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="console-box" id="console-box">
+                        <div class="console-line system-msg">Initializing log streaming...</div>
+                    </div>
+                </section>
+                
+            </div>
+            
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <i class="toast-icon fa-solid fa-circle-info"></i>
+        <div class="toast-content">
+            <h4 id="toast-title">Notification</h4>
+            <p id="toast-message">Details go here...</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
